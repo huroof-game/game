@@ -31,6 +31,7 @@ select{flex:1;font:18px Tahoma;padding:8px}.row button{width:auto}
 <label>أسماء الطلاب (كل اسم في سطر)<textarea id="st" style="height:100px"></textarea></label>
 <h3>🎮 ألعابي</h3><div id="gl"></div><button id="ng">➕ لعبة جديدة</button><h3 id="ed-title"></h3>
 <label>اسم اللعبة<input id="eh"></label>
+<label>طريقة اللعب (الطالب بيشوف اختيارك بس)<select id="md" style="width:100%;font-size:18px"><option value="quiz">أسئلة واختيارات</option><option value="tf">صح وخطأ</option><option value="boxes">افتح الصندوق</option><option value="balloons">فرقعة البالونات</option></select></label>
 <label>رمز الأيقونة (إيموجي)<input id="ei"></label>
 <div class="card"><label class="row"><input type="checkbox" id="ton" style="width:28px;height:28px">⏱️ تفعيل وقت لكل سؤال</label><label>المدة بالثواني<input id="sec" type="number" min="5" max="600" value="20"></label></div>
 <p>لكل سؤال اكتب 4 إجابات في الأماكن اللي تحبها، واختار الدائرة اللي جنب الإجابة الصح. الأسئلة والإجابات بتتلخبط عند الطالب في كل مرة.</p><div id="ed"></div><button id="add">➕ سؤال جديد</button>
@@ -42,10 +43,8 @@ select{flex:1;font:18px Tahoma;padding:8px}.row button{width:auto}
 const css=document.createElement('style');
 css.textContent='#bz{position:fixed;inset:0;z-index:20;overflow:hidden;background:linear-gradient(#7dd3fc,#e0f2fe)}#bz h2{margin:10px;font-size:24px}#bz .b{position:absolute;width:78px;height:96px;padding:0;margin:0;border-radius:50%;font-size:34px;animation:fly linear infinite;box-shadow:inset -8px -10px 0 #0002}#bz .b:active{transform:none}@keyframes fly{from{top:100%}to{top:-110px}}#bz .x{position:relative;z-index:2;width:auto;padding:8px 18px;background:#1e293b;font-size:17px}';
 document.head.appendChild(css);
-const open=document.createElement('button');open.textContent='🎈 العب بالبالونات';open.style.background='#be185d';
-document.getElementById('s').before(open);
 const make=(t,p,x)=>{const e=document.createElement(t);if(x)e.textContent=x;p.appendChild(e);return e};
-open.onclick=()=>{
+window.M_balloons=()=>{
  const qs=V.q.filter(q=>q.t&&q.a.every(Boolean));if(!qs.length)return;
  stopTimers();round++;
  const right=(q,t)=>q.a[q.c]===t||(q.t==='ر'&&t==='الانحراف');
@@ -56,7 +55,7 @@ open.onclick=()=>{
  const close=()=>{z.remove();start()};
  const next=()=>{
   z.textContent='';
-  const x=make('button',z,'↩️ رجوع للأسئلة');x.className='x';x.onclick=close;
+  const x=make('button',z,'🔁 من الأول');x.className='x';x.onclick=close;
   if(i>=targets.length){
    stars=score;list=targets;report('خلّص (بالونات)');
    make('h2',z,'🏆 فرقعت كل المجموعات');make('h2',z,score+' ⭐ من '+targets.length+' من غير غلط');say('تصفيق');boom();return}
@@ -84,17 +83,15 @@ open.onclick=()=>{
 const css=document.createElement('style');
 css.textContent='#bx{position:fixed;inset:0;z-index:20;overflow:auto;padding:12px;background:linear-gradient(#312e81,#6d28d9);color:#fff}#bx .w{max-width:480px;margin:auto}#bx .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#bx .g button{height:86px;font-size:28px;background:#b45309}#bx button:disabled{opacity:.75;cursor:default}#bx .q{font-size:64px;margin:12px}#bx button.ok{background:#15803d;opacity:1}#bx button.no{background:#b91c1c;opacity:1}';
 document.head.appendChild(css);
-const open=document.createElement('button');open.textContent='🎁 افتح الصندوق';open.style.background='#b45309';
-document.getElementById('s').before(open);
 const make=(t,p,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
-open.onclick=()=>{
+window.M_boxes=()=>{
  const qs=mix(V.q.filter(q=>q.t&&q.a.every(Boolean)));if(!qs.length)return;
  stopTimers();round++;
  const z=make('div',document.body);z.id='bx';const w=make('div',z,undefined,'w');
  const double=qs.map((q,i)=>i<Math.max(1,qs.length/5|0));
  const bonus=mix(double),done=[];let pts=0,correct=0;
  aid=Date.now().toString(36);review=false;ans=[];bad=[];list=qs;stars=0;report('دخل (الصندوق)');
- const top=()=>{w.textContent='';make('button',w,'↩️ رجوع للأسئلة').onclick=()=>{z.remove();start()};make('h2',w,'⭐ '+pts)};
+ const top=()=>{w.textContent='';make('button',w,'🔁 من الأول').onclick=()=>{z.remove();start()};make('h2',w,'⭐ '+pts)};
  const board=()=>{
   top();
   if(done.filter(Boolean).length===qs.length){
@@ -118,6 +115,75 @@ open.onclick=()=>{
  board();
 };
 })();
+</script>
+<script id="extra">
+(()=>{
+const css=document.createElement('style');
+css.textContent='#o button,#bx button,#bz .b{background-image:linear-gradient(180deg,#ffffffb0,#ffffff20 45%,#0000 55%,#00000040)!important;border:2px solid #ffffffaa;font-size:30px;color:#fff;text-shadow:0 2px 3px #000a,0 0 12px #fff8;box-shadow:0 8px 0 #00000055,0 12px 18px #0006,inset 0 3px 5px #fff9;filter:saturate(1.5) brightness(1.08)}#o button:active,#bx button:active{transform:translateY(6px);box-shadow:0 2px 0 #0005}#bz .b{font-size:40px}#l,#bx .q{font-size:88px;color:#6d28d9;text-shadow:0 2px 0 #fff,0 0 14px #facc15,0 6px 8px #0004}#bx .q{color:#fff}#bz h2,#bx h2{font-size:30px;text-shadow:0 0 10px #fff}#bx h2{text-shadow:0 0 10px #facc15}';
+document.head.appendChild(css);
+const make=(t,p,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
+window.M_tf=()=>{
+ const qs=mix(V.q.filter(q=>q.t&&q.a.every(Boolean)));if(!qs.length)return;
+ stopTimers();round++;
+ const z=make('div',document.body);z.id='bx';const w=make('div',z,undefined,'w');
+ let i=0,sc=0;aid=Date.now().toString(36);review=false;ans=[];bad=[];list=qs;stars=0;report('دخل (صح وخطأ)');
+ const next=()=>{
+  w.textContent='';make('h2',w,'⭐ '+sc);
+  if(i>=qs.length){stars=sc;report('خلّص (صح وخطأ)');make('h2',w,'🏆 جمعت '+sc+' من '+qs.length);make('button',w,'🔁 العب تاني').onclick=start;boom();say('تصفيق');return}
+  const q=qs[i],own=NATIVE(q),t=TF(q),truth=t==='auto'?Math.random()<.5:+t===0;
+  const shown=own?'':truth?q.a[q.c]:pick(q.a.filter((a,k)=>k!==q.c&&!(q.t==='ر'&&a==='الانحراف')));
+  make('div',w,q.t,'q');make('h2',w,shown);
+  const bs=[true,false].map(v=>{const b=make('button',w,v?'✔️ صح':'❌ خطأ');b.style.backgroundColor=v?'#16a34a':'#dc2626';b.onclick=()=>{
+   bs.forEach(x=>x.disabled=true);const ok=v===truth;
+   if(ok){sc++;boom();say(pick(C))}else{say(pick(X));bad.push(q.t+' ← '+shown+' | الصح: '+q.a[q.c])}
+   make('h2',w,ok?'أحسنت 🎉':'الإجابة الصح: '+(own?(truth?'صح':'خطأ'):q.a[q.c]));
+   ans.push(q.t+' ← '+shown+(ok?' ✅':' ❌'));stars=sc;report('بيلعب (صح وخطأ)');
+   make('button',w,'التالي ⬅️').onclick=()=>{i++;next()};
+  };return b});
+ };
+ next();
+};
+// bulk delete
+const f=document.getElementById('flt'),all=make('button',f,'☑️ تحديد الكل / إلغاء'),del=make('button',f,'🗑️ احذف المحدد');
+del.style.background='#b91c1c';
+const boxes=()=>[...document.querySelectorAll('#rows > :not([hidden]) .pick')];
+all.onclick=()=>{const b=boxes(),on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on)};
+del.onclick=async()=>{
+ const ids=boxes().filter(x=>x.checked).map(x=>x.value),msg=$('rmsg');
+ if(!ids.length||!confirm('تحذف '+ids.length+' نتيجة؟ مش هترجع تاني.'))return;
+ const key=getKey();if(!key)return;del.disabled=all.disabled=true;let done=0,fail=0;
+ for(const id of ids){try{const r=await api({action:'delete',key,id});if(!r.ok)throw 0;done++}catch(e){fail++}msg.textContent='جاري الحذف... '+(done+fail)+' من '+ids.length}
+ del.disabled=all.disabled=false;await results();if(fail)msg.textContent='❌ '+fail+' نتيجة ما اتحذفتش، جرّب تاني';
+};
+})();
+</script>
+<script id="forms">
+window.MODE=()=>(V.q[0]&&V.q[0].md)||(D.modes||{})[V.id||'']||'quiz';
+window.NATIVE=q=>q.a.includes('ـ')||q.a.includes('ـ ـ')||(q.a.includes('نعم')&&q.a.includes('لا'))||(q.a[0]==='صح'&&q.a[1]==='خطأ');
+window.TF=q=>q.tf!==undefined?q.tf:NATIVE(q)?(q.a[q.c]==='لا'||q.a[q.c]==='خطأ'?1:0):'auto';
+window.ED=()=>{
+ const md=$('md').value;if(md!=='tf'&&md!=='balloons')return false;
+ const box=$('ed');box.textContent='';
+ el('p',{textContent:md==='tf'?'اكتب جملة، واختار هي صح ولا خطأ.':'اكتب الحرف أو الكلمة واسم مجموعته. اللي ليهم نفس الاسم بيتفرقعوا مع بعض.'},box);
+ E.forEach((q,x)=>{
+  const c=el('div',{className:'card'},box);el('b',{textContent:'سؤال '+(x+1)},c);
+  el('input',{value:q.t,placeholder:md==='tf'?'الجملة':'الحرف أو الكلمة',oninput:e=>q.t=e.target.value},c);
+  const empty=q.a.every(v=>!v);
+  if(md==='tf'){
+   const own=empty||NATIVE(q);
+   if(own){const f=['صح','خطأ','ـ','ـ ـ'];q.a=q.a.map((v,k)=>v||(empty?f[k]:['ـ','ـ ـ','ـ ـ ـ','ـ ـ ـ ـ'][k]));q.tf=TF(q)}
+   el('div',{textContent:own?'الإجابة:':'سؤال قديم، الإجابة الصح: '+q.a[q.c]+' — يظهر إزاي؟'},c);
+   const s=el('select',{onchange:e=>q.tf=e.target.value==='auto'?'auto':+e.target.value,style:'width:100%;font-size:18px'},c);
+   if(!own)s.add(new Option('🔀 عشوائي (مرة صح ومرة خطأ)','auto'));
+   s.add(new Option(own?'✔️ صح':'دايماً بالإجابة الصح',0));s.add(new Option(own?'❌ خطأ':'دايماً بإجابة غلط',1));s.value=String(TF(q));
+  }else el('input',{value:q.a[q.c]||'',placeholder:'اسم المجموعة',oninput:e=>{
+   const v=e.target.value;
+   if(empty||q.a[1]==='ـ'){q.a=[v,v&&'ـ',v&&'ـ ـ',v&&'ـ ـ ـ'];q.c=0}else q.a[q.c]=v}},c);
+  el('button',{textContent:'🗑️ احذف السؤال',style:'background:#b91c1c;font-size:16px',onclick:()=>{E.splice(x,1);editor()}},c);
+ });
+ return true;
+};
+document.getElementById('md').onchange=e=>{D.modes={...D.modes,[games[cur].id]:e.target.value};E.forEach(q=>q.md=e.target.value);editor()};
 </script>
 <script>
 const SRC='<!doctype html>'+document.documentElement.outerHTML,$=i=>document.getElementById(i);
@@ -145,7 +211,7 @@ D.r=D.r||'https://script.google.com/macros/s/AKfycbzxC2z8navxzz1LeAn-IFKEsmR2HRq
 let KEY='',stDirty=false;
 const getKey=()=>KEY=KEY||prompt('كلمة سر النتائج')||'';
 async function api(data){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{return await(await fetch(($('res')&&$('res').value.trim())||D.r,{method:'POST',body:JSON.stringify(data),signal:c.signal})).json()}finally{clearTimeout(t)}}
-async function cloud(){try{const r=await api({action:'load'});if(!r.ok||!r.game)return;const g=r.game;D={...D,h:g.h,i:g.i,q:g.q,on:g.on,sec:g.sec,more:g.more||[],p:g.p||D.p,u:g.u||D.u};
+async function cloud(){try{const r=await api({action:'load'});if(!r.ok||!r.game)return;const g=r.game;D={...D,h:g.h,i:g.i,q:g.q,on:g.on,sec:g.sec,more:g.more||[],p:g.p||D.p,u:g.u||D.u,modes:g.modes||D.modes};
  games=[{id:'',h:D.h,i:D.i,q:D.q,on:D.on,sec:D.sec},...D.more];cur=Math.max(0,games.findIndex(x=>x.id===gid))}catch(e){}}
 let missed=[],aid='',ans=[],bad=[],queue=Promise.resolve();
 function report(status){const url=D.r;if(!url||!PN)return;const body=JSON.stringify({id:aid,name:PN,game:V.h,status:review?'مراجعة: '+status:status,score:stars+' من '+list.length,answers:ans.join('\n'),mistakes:bad.join('\n')});
@@ -173,15 +239,15 @@ function ask(){
  order.forEach(k=>btn(q.a[k],()=>answer(k)));
  if(V.on&&PN){const end=Date.now()+(V.sec||20)*1000,tick=()=>{const left=Math.ceil((end-Date.now())/1000);$('tm').textContent='⏱️ '+Math.max(0,left);if(left<=0)answer(-1)};tick();clock=setInterval(tick,200)}
 }
-function start(){stopTimers();round++;list=V.q.filter(q=>q.t&&q.a.every(Boolean));n=0;stars=0;missed=[];if(!list.length){$('o').textContent=$('s').textContent=$('l').textContent='';$('m').textContent='اكتب الأسئلة ودوس طبّق التعديلات';return}begin('دخل')}
+function start(){document.querySelectorAll('#bz,#bx').forEach(e=>e.remove());const M=window['M_'+MODE()];if(PN&&M){M();return}stopTimers();round++;list=V.q.filter(q=>q.t&&q.a.every(Boolean));n=0;stars=0;missed=[];if(!list.length){$('o').textContent=$('s').textContent=$('l').textContent='';$('m').textContent='اكتب الأسئلة ودوس طبّق التعديلات';return}begin('دخل')}
 function el(tag,props,parent){const e=Object.assign(document.createElement(tag),props);parent.appendChild(e);return e}
 let E=[];
-function editor(){$('ed').textContent='';E.forEach((q,x)=>{const c=el('div',{className:'card'},$('ed'));el('b',{textContent:'سؤال '+(x+1)},c);el('input',{value:q.t,placeholder:'اكتب السؤال',oninput:e=>q.t=e.target.value},c);
+function editor(){if(window.ED&&ED())return;$('ed').textContent='';E.forEach((q,x)=>{const c=el('div',{className:'card'},$('ed'));el('b',{textContent:'سؤال '+(x+1)},c);el('input',{value:q.t,placeholder:'اكتب السؤال',oninput:e=>q.t=e.target.value},c);
  q.a.forEach((a,k)=>{const r=el('div',{className:'row'},c);el('input',{type:'radio',name:'c'+x,checked:q.c===k,onchange:()=>q.c=k},r);el('input',{value:a,placeholder:'إجابة '+(k+1),oninput:e=>q.a[k]=e.target.value},r)});
  [['s','🎵 صوت الإجابة الصحيحة',ALLC],['w','🎵 صوت الإجابة الخاطئة',ALLX]].forEach(([key,label,list])=>{const l=el('label',{textContent:label},c),r=el('div',{className:'row'},l),sel=el('select',{onchange:e=>q[key]=e.target.value},r);sel.add(new Option('عشوائي',''));list.forEach(v=>sel.add(new Option(v,v)));sel.value=q[key]||'';el('button',{type:'button',textContent:'▶️ اسمع',onclick:e=>{e.preventDefault();say(q[key]||list[0])}},r)});
  el('input',{value:q.x||'',placeholder:'💡 شرح يظهر لو الطالب غلط (اختياري)',oninput:e=>q.x=e.target.value},c);
  el('button',{textContent:'🗑️ احذف السؤال',onclick:()=>{E.splice(x,1);editor()}},c)})}
-function load(){V=games[cur];$('h').textContent=document.title=V.h;$('ic').href=$('ic2').href=icon();if($('ed')){$('eh').value=V.h;$('ei').value=V.i;E=structuredClone(V.q);editor();$('ton').checked=!!V.on;$('sec').value=V.sec||20;renderGames()}start()}
+function load(){V=games[cur];$('h').textContent=document.title=V.h;$('ic').href=$('ic2').href=icon();if($('ed')){$('eh').value=V.h;$('ei').value=V.i;$('md').value=MODE();E=structuredClone(V.q);editor();$('ton').checked=!!V.on;$('sec').value=V.sec||20;renderGames()}start()}
 const DEF_URL='https://huroof-game.github.io/game/';
 function renderGames(){const box=$('gl');box.textContent='';$('ed-title').textContent='✏️ بتعدّل دلوقتي: '+V.i+' '+V.h;
  games.forEach((g,k)=>{const c=el('div',{className:'card'},box);if(k===cur)c.style.borderColor='#6d28d9';el('b',{textContent:g.i+' '+g.h},c);
@@ -192,7 +258,7 @@ function renderGames(){const box=$('gl');box.textContent='';$('ed-title').textCo
 function dl(href,name){const a=document.createElement('a');a.href=href;a.download=name;a.click()}
 function stash(){games[cur]={id:games[cur].id,h:$('eh').value||def.h,i:$('ei').value||def.i,q:structuredClone(E),on:$('ton').checked,sec:Math.min(600,Math.max(5,Math.round(+$('sec').value)||20))}}
 function go2(k){cur=k;load();links()}
-function read(){stash();const bad=games.findIndex(g=>!g.q.length||g.q.some(q=>!q.t.trim()||!q.a.every(s=>s.trim())));if(bad>=0){go2(bad);alert('كمّل السؤال وإجاباته الأربعة في كل سؤال في لعبة: '+games[bad].h);return false}D={u:D.u,st:D.st,p:D.p,h:games[0].h,i:games[0].i,q:games[0].q,on:games[0].on,sec:games[0].sec,more:games.slice(1)};load();return true}
+function read(){stash();const bad=games.findIndex(g=>!g.q.length||g.q.some(q=>!q.t.trim()||!q.a.every(s=>s.trim())));if(bad>=0){go2(bad);alert('كمّل السؤال وإجاباته الأربعة في كل سؤال في لعبة: '+games[bad].h);return false}D={modes:D.modes,u:D.u,st:D.st,p:D.p,h:games[0].h,i:games[0].i,q:games[0].q,on:games[0].on,sec:games[0].sec,more:games.slice(1)};load();return true}
 const hash=s=>[...s].reduce((h,c)=>(h*33+c.codePointAt(0))>>>0,5381);
 const studs=()=>(D.st||'').split('\n').map(s=>s.trim()).filter(Boolean);
 let PN='';
@@ -206,7 +272,7 @@ function unlock(){if(hash($('pw').value)!==(D.p||hash('1997'))){$('bad').textCon
 $('lockb').onclick=()=>$('lock').hidden=false;$('go').onclick=unlock;
 $('ng').onclick=()=>{stash();games.push({id:Date.now().toString(36),h:'لعبة جديدة',i:'🌟',q:[{t:'',a:['','','',''],c:0}]});go2(games.length-1)};
 $('apply').onclick=async()=>{const msg=$('smsg');msg.textContent='';if(!save())return;const key=getKey();if(!key)return;msg.textContent='جاري الحفظ...';
- const game={h:D.h,i:D.i,q:D.q,on:D.on,sec:D.sec,more:D.more,p:D.p,u:D.u};
+ const game={h:D.h,i:D.i,q:D.q,on:D.on,sec:D.sec,more:D.more,p:D.p,u:D.u,modes:D.modes};
  try{const r=await api({action:'save',key,game,st:stDirty?D.st:null});if(!r.ok){KEY='';msg.textContent='❌ كلمة سر النتائج غلط، ما اتحفظش';return}msg.textContent='✅ اتحفظ، والطلاب هيشوفوا التعديل'}
  catch(e){msg.textContent='❌ ما اتحفظش. اتأكد من النت ومن تحديث الكود في Google.'}};
 $('st').oninput=()=>stDirty=true;$('mk').onclick=links;$('add').onclick=()=>{E.push({t:'',a:['','','',''],c:0});editor()};$('png').onclick=()=>{if(save())dl(icon(),'أيقونة.png')};
@@ -228,7 +294,7 @@ async function results(){const msg=$('rmsg'),box=$('rows'),key=getKey();if(!key)
    answers.split('\n').forEach(line=>{const q=line.split(' ← ')[0],key=game+'|'+q,x=stats[key]||(stats[key]={game,q,wrong:0,all:0});x.all++;if(line.endsWith('❌'))x.wrong++})}
   const showHard=()=>{const hard=Object.values(stats).filter(x=>x.wrong&&(!$('fg').value||x.game===$('fg').value)).sort((a,b)=>b.wrong-a.wrong||b.wrong/b.all-a.wrong/a.all).slice(0,7);
   $('hard').textContent='';if(hard.length){const h=el('div',{className:'card'},$('hard'));el('b',{textContent:'📈 أصعب الأسئلة'},h);hard.forEach(x=>el('div',{textContent:x.q+' — غلط '+x.wrong+' من '+x.all+' ('+x.game+')'},h))}};
-  r.rows.forEach(([time,name,game,status,score,answers,mistakes,id],i)=>{const c=el('div',{className:'card'},box);c.dataset.n=norm(name);c.dataset.g=String(game);el('b',{textContent:name+' — '+score},c);el('div',{textContent:time+' | '+game+' | '+status+(tags[i]?' | '+tags[i]:'')},c);
+  r.rows.forEach(([time,name,game,status,score,answers,mistakes,id],i)=>{const c=el('div',{className:'card'},box);c.dataset.n=norm(name);c.dataset.g=String(game);if(id){const l=el('label',{className:'row'},c);el('input',{type:'checkbox',className:'pick',value:String(id),style:'width:28px;height:28px'},l);el('span',{textContent:'تحديد'},l)}el('b',{textContent:name+' — '+score},c);el('div',{textContent:time+' | '+game+' | '+status+(tags[i]?' | '+tags[i]:'')},c);
    const d=el('details',{},c);el('summary',{textContent:'الإجابات والأخطاء'},d);
    if(id)el('button',{textContent:'🗑️ احذف النتيجة',style:'background:#b91c1c',onclick:async e=>{if(!confirm('تحذف نتيجة '+name+'؟'))return;e.target.disabled=true;
     try{const x=await api({action:'delete',key:getKey(),id:String(id)});if(!x.ok)throw 0;results()}catch(err){e.target.disabled=false;msg.textContent='❌ ما اتحذفتش، جرّب تاني'}}},c);el('p',{textContent:'الأخطاء:\n'+(mistakes||'مفيش 👏')+'\n\nالإجابات:\n'+answers,style:'white-space:pre-line'},d)})
